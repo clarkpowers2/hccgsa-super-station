@@ -1,6 +1,19 @@
 # HCCGSA Super Station
 
-Broadcasting platform API (Cloudflare Workers + D1 + R2). Spec: `docs/SPEC.md`.
+The backend API for a creator broadcasting platform: creators upload audio and video, set subscription and one-time prices, and keep most of the revenue, while viewers subscribe, watch and read searchable transcripts. Full spec: [docs/SPEC.md](docs/SPEC.md). The API (milestones 1 to 4) is built; the frontend and production deploy are not yet done.
+
+## Architecture
+
+- **Cloudflare Workers** (TypeScript, Hono) for the API, with `zod` input validation.
+- **D1** (SQLite) for creators, episodes, networks, billing and rate limits, managed with numbered migrations in `migrations/`.
+- **R2** for media, uploaded straight from the browser with presigned URLs.
+- **Stripe Connect** (Express accounts) for subscriptions and purchases. The platform fee is taken at charge time, and all money is stored as integer cents.
+- **Workers AI** transcription (Whisper large-v3-turbo), run from a queue on a cron trigger. **Claude** then writes tags and summaries; any quote it returns that is not word-for-word in the transcript is dropped, and timestamps come from the transcript, never from the model.
+- Signed outgoing webhooks, API-key rotation and per-key rate limits.
+
+## Tests
+
+238 tests in 23 files (Vitest), covering auth, billing and fee splits, payouts, network isolation, presigned uploads, migrations and the AI pipeline. All pass with `npm test` (checked December 2026).
 
 ## Local setup
 1. `npm install`
