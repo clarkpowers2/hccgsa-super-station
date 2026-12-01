@@ -4,12 +4,12 @@ The backend API for a creator broadcasting platform: creators upload audio and v
 
 ## Architecture
 
-- **Cloudflare Workers** (TypeScript, Hono) for the API, with `zod` input validation.
+- **Cloudflare Workers** (TypeScript, Hono) for the API.
 - **D1** (SQLite) for creators, episodes, networks, billing and rate limits, managed with numbered migrations in `migrations/`.
 - **R2** for media, uploaded straight from the browser with presigned URLs.
 - **Stripe Connect** (Express accounts) for subscriptions and purchases. The platform fee is taken at charge time, and all money is stored as integer cents.
-- **Workers AI** transcription (Whisper large-v3-turbo), run from a queue on a cron trigger. **Claude** then writes tags and summaries; any quote it returns that is not word-for-word in the transcript is dropped, and timestamps come from the transcript, never from the model.
-- Signed outgoing webhooks, API-key rotation and per-key rate limits.
+- **Workers AI** transcription (Whisper large-v3-turbo), run from a queue on a cron trigger. **Claude** then writes tags and summaries as structured output checked against a schema; any quote it returns that is not word-for-word in the transcript is dropped, and timestamps come from the transcript, never from the model.
+- Signed outgoing webhooks, API-key rotation, and rate limits kept in D1 so they hold across Worker isolates.
 
 ## Tests
 
